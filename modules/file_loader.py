@@ -2,7 +2,6 @@ import os
 import tempfile
 from typing import List, Tuple
 
-from pypdf.errors import PdfReadError
 from langchain_community.document_loaders import (
     PyPDFLoader,
     PDFPlumberLoader,
@@ -13,10 +12,10 @@ from langchain_community.document_loaders import (
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
-def load_documents(uploaded_files) -> Tuple[List, List[str]]:
+def load_documents(uploaded_files, chunk_size: int = 700) -> Tuple[List, List[str]]:
     all_docs = []
     load_errors = []
-    splitter = RecursiveCharacterTextSplitter(chunk_size=700, chunk_overlap=100)
+    splitter = RecursiveCharacterTextSplitter(chunk_size=chunk_size, chunk_overlap=100)
 
     for uploaded_file in uploaded_files:
         suffix = os.path.splitext(uploaded_file.name)[1].lower()
@@ -29,30 +28,22 @@ def load_documents(uploaded_files) -> Tuple[List, List[str]]:
 
             if suffix == ".pdf":
                 docs = []
+                failures = []
 
-                # Attempt 1: PyPDFLoader
-                try:
-                    docs = splitter.split_documents(PyPDFLoader(tmp_path).load())
-                except PdfReadError as exc:
-                    load_errors.append(f"{uploaded_file.name}: could not read PDF ({exc})")
-
-                # Attempt 2: PDFPlumberLoader
-                if not docs:
+                # Try each parser in turn; report failures only if none of them work.
+                for loader in (PyPDFLoader, PDFPlumberLoader, PyMuPDFLoader):
                     try:
-                        docs = splitter.split_documents(PDFPlumberLoader(tmp_path).load())
-                    except Exception:
-                        pass
-
-                # Attempt 3: PyMuPDFLoader
-                if not docs:
-                    try:
-                        docs = splitter.split_documents(PyMuPDFLoader(tmp_path).load())
-                    except Exception:
-                        pass
+                        docs = splitter.split_documents(loader(tmp_path).load())
+                    except Exception as exc:
+                        failures.append(str(exc))
+                    if docs:
+                        break
 
                 if not docs:
+                    reason = f" ({failures[0]})" if failures else ""
                     load_errors.append(
-                        f"{uploaded_file.name}: no readable text found; PDF may be scanned/image-only"
+                        f"{uploaded_file.name}: no readable text found; "
+                        f"PDF may be damaged or scanned/image-only{reason}"
                     )
                     continue
 
@@ -75,8 +66,6 @@ def load_documents(uploaded_files) -> Tuple[List, List[str]]:
                 doc.metadata["source"] = uploaded_file.name
 
             all_docs.extend(docs)
-        except PdfReadError as exc:
-            load_errors.append(f"{uploaded_file.name}: could not read PDF ({exc})")
         except Exception as exc:  # keep user-facing failures visible without crashing
             load_errors.append(f"{uploaded_file.name}: {exc}")
         finally:
