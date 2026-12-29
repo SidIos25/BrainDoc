@@ -1,0 +1,18 @@
+[
+  {
+    "question": "What are the critical health risks?",
+    "relevant_sources": ["MEDICAL_REPORT.txt"]
+  },
+  {
+    "question": "What restrictions apply to the licensee?",
+    "relevant_sources": ["SOFTWARE_LICENSE_AGREEMENT.txt"]
+  },
+  {
+    "question": "What are the major revenue drivers?",
+    "relevant_sources": ["FINANCIAL_REPORT.txt"]
+  },
+  {
+    "question": "What are the course objectives and grading policy?",
+    "relevant_sources": ["COURSE_SYLLABUS.txt"]
+  }
+]

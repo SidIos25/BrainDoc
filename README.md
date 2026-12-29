@@ -50,12 +50,15 @@ flowchart LR
 ```text
 BrainDoc/
 ├── app.py
+├── evaluate_retrieval.py
+├── evaluation_dataset.json
 ├── requirements.txt
 ├── .env.example
 ├── modules/
 │   ├── file_loader.py
 │   ├── embedder.py
 │   ├── qa_chain.py
+│   ├── evaluation.py
 │   ├── memory_manager.py
 │   └── domain_prompts.py
 ├── samples/
@@ -117,6 +120,27 @@ streamlit run app.py
 pytest -q
 ```
 
+## Retrieval Evaluation
+
+The labeled benchmark in `evaluation_dataset.json` evaluates source retrieval using:
+
+- Precision@K: relevant sources returned in the top K, divided by K
+- Recall@K: relevant sources returned in the top K, divided by all relevant sources
+- F1@K: harmonic mean of Precision@K and Recall@K
+- Hit rate@K: whether at least one relevant source appears in the top K
+- MRR@K: reciprocal rank of the first relevant source
+- nDCG@K: rank-aware relevance quality
+
+Run it with the configured `OPENAI_API_KEY`:
+
+```bash
+python evaluate_retrieval.py --k 1 3 5
+```
+
+The benchmark uses the sample files and source-level relevance labels. Add cases to
+`evaluation_dataset.json` before comparing retrieval changes. Use `--output report.json`
+to save the metrics for later comparison.
+
 ## Sample Test Prompts
 
 | Domain | Sample File | Example Question |
@@ -129,4 +153,3 @@ pytest -q
 ## 📜 License
 
 MIT
-
