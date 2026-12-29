@@ -4,6 +4,7 @@ langchain-community
 langchain-openai
 langchain-text-splitters
 openai
+langchain-ollama
 faiss-cpu
 python-dotenv
 docx2txt

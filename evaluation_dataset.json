@@ -1,18 +1,17 @@
 [
-  {
-    "question": "What are the critical health risks?",
-    "relevant_sources": ["MEDICAL_REPORT.txt"]
-  },
-  {
-    "question": "What restrictions apply to the licensee?",
-    "relevant_sources": ["SOFTWARE_LICENSE_AGREEMENT.txt"]
-  },
-  {
-    "question": "What are the major revenue drivers?",
-    "relevant_sources": ["FINANCIAL_REPORT.txt"]
-  },
-  {
-    "question": "What are the course objectives and grading policy?",
-    "relevant_sources": ["COURSE_SYLLABUS.txt"]
-  }
+  {"question": "What are the critical health risks?", "relevant_sources": ["MEDICAL_REPORT.txt"], "expected_snippets": ["myocardial infarction"]},
+  {"question": "What was the Hemoglobin A1c result?", "relevant_sources": ["MEDICAL_REPORT.txt"], "expected_snippets": ["8.2%"]},
+  {"question": "When is the follow-up appointment?", "relevant_sources": ["MEDICAL_REPORT.txt"], "expected_snippets": ["4 weeks"]},
+  {"question": "What restrictions apply to the licensee?", "relevant_sources": ["SOFTWARE_LICENSE_AGREEMENT.txt"], "expected_snippets": ["Reverse engineer"]},
+  {"question": "How much notice is needed to terminate for convenience?", "relevant_sources": ["SOFTWARE_LICENSE_AGREEMENT.txt"], "expected_snippets": ["ninety (90) days"]},
+  {"question": "What is the penalty for late payments?", "relevant_sources": ["SOFTWARE_LICENSE_AGREEMENT.txt"], "expected_snippets": ["1.5%"]},
+  {"question": "What are the major revenue drivers?", "relevant_sources": ["FINANCIAL_REPORT.txt"], "expected_snippets": ["Software Subscriptions"]},
+  {"question": "What was net income in 2025?", "relevant_sources": ["FINANCIAL_REPORT.txt"], "expected_snippets": ["$67,800,000"]},
+  {"question": "How concentrated is the customer base?", "relevant_sources": ["FINANCIAL_REPORT.txt"], "expected_snippets": ["28%"]},
+  {"question": "What are the course objectives and grading policy?", "relevant_sources": ["COURSE_SYLLABUS.txt"], "expected_snippets": ["Grading Breakdown", "Learning Outcomes"]},
+  {"question": "When is the midterm exam?", "relevant_sources": ["COURSE_SYLLABUS.txt"], "expected_snippets": ["March 12, 2026"]},
+  {"question": "What is the late penalty for programming assignments?", "relevant_sources": ["COURSE_SYLLABUS.txt"], "expected_snippets": ["10% penalty per day"]},
+  {"question": "What is the CEO's annual salary?", "relevant_sources": [], "answerable": false},
+  {"question": "Does the patient have any recorded allergies to penicillin?", "relevant_sources": [], "answerable": false},
+  {"question": "What is the tuition fee for this course?", "relevant_sources": [], "answerable": false}
 ]

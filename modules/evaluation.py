@@ -84,20 +84,35 @@ def evaluate_retriever(
         for k in normalized_ks
     }
     case_count = 0
+    snippet_totals = {k: 0.0 for k in normalized_ks}
+    snippet_cases = 0
 
     for case in test_cases:
+        # Unanswerable questions have nothing to retrieve.
+        if case.get("answerable") is False:
+            continue
         question = case.get("question")
         relevant = {str(source) for source in case.get("relevant_sources", [])}
         if not isinstance(question, str) or not question.strip():
             raise ValueError("each test case must have a non-empty question")
 
+        documents = _retrieve(retriever, question)
         retrieved = list(
             dict.fromkeys(
-                _source_id(document, index)
-                for index, document in enumerate(_retrieve(retriever, question))
+                _source_id(document, index) for index, document in enumerate(documents)
             )
         )
         case_count += 1
+
+        # File-level metrics cannot show chunk quality, so also look for the text itself.
+        snippets = [str(s).lower() for s in case.get("expected_snippets", [])]
+        if snippets:
+            snippet_cases += 1
+            for k in normalized_ks:
+                text = "\n".join(
+                    getattr(d, "page_content", "") for d in documents[:k]
+                ).lower()
+                snippet_totals[k] += sum(s in text for s in snippets) / len(snippets)
         for k in normalized_ks:
             precision = precision_at_k(retrieved, relevant, k)
             recall = _recall_at_k(retrieved, relevant, k)
@@ -112,4 +127,23 @@ def evaluate_retriever(
         for metrics in totals.values():
             for metric in metrics:
                 metrics[metric] /= case_count
+    if snippet_cases:
+        for k in normalized_ks:
+            totals[k]["snippet_recall"] = snippet_totals[k] / snippet_cases
     return totals
+
+
+def evaluate_answers(answer_fn, test_cases: Iterable[Mapping[str, object]]) -> dict:
+    """Score generated answers: expected text present, and unanswerable questions refused."""
+    found, refused = [], []
+    for case in test_cases:
+        answer = answer_fn(case["question"]).lower().replace(",", "")
+        if case.get("answerable") is False:
+            refused.append(float("not found in your documents" in answer))
+        elif case.get("expected_snippets"):
+            snippets = [str(s).lower().replace(",", "") for s in case["expected_snippets"]]
+            found.append(sum(s in answer for s in snippets) / len(snippets))
+    return {
+        "answer_contains_expected": sum(found) / len(found) if found else None,
+        "unanswerable_refused": sum(refused) / len(refused) if refused else None,
+    }

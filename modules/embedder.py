@@ -1,10 +1,17 @@
-from langchain_openai import OpenAIEmbeddings
+from hashlib import sha256
+
 from langchain_community.vectorstores import FAISS
 
+DEFAULT_TOP_K = 5
 
-def create_vectorstore(documents, openai_api_key):
+
+def files_key(files) -> tuple:
+    """Identify a set of (name, bytes) files by content, independent of order."""
+    return tuple(sorted((name, sha256(data).hexdigest()) for name, data in files))
+
+
+def create_vectorstore(documents, embeddings, k: int = DEFAULT_TOP_K):
     """Create FAISS retriever with batched embedding and granular fallback on failures."""
-    embeddings = OpenAIEmbeddings(openai_api_key=openai_api_key)
     skipped = []
     vectorstore = None
     batch_size = 32
@@ -41,4 +48,4 @@ def create_vectorstore(documents, openai_api_key):
     if vectorstore is None:
         return None, skipped
 
-    return vectorstore.as_retriever(), skipped
+    return vectorstore.as_retriever(search_kwargs={"k": k}), skipped

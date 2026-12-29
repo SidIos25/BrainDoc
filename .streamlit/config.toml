@@ -1,0 +1,13 @@
+[server]
+# Only this computer can open the app.
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#4f46e5"
+backgroundColor = "#f9fafb"
+secondaryBackgroundColor = "#eef2ff"
+textColor = "#1a1d23"

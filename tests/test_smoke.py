@@ -36,22 +36,25 @@ def test_domain_prompt_defaults_to_education():
 
 def test_memory_manager_trims_history(tmp_path):
     original_path = memory_manager.HISTORY_PATH
+    original_legacy = memory_manager.LEGACY_HISTORY_PATH
     original_max = memory_manager.MAX_HISTORY_ITEMS
 
-    temp_path = tmp_path / "history.pkl"
+    temp_path = tmp_path / "history.json"
+    memory_manager.LEGACY_HISTORY_PATH = str(tmp_path / "none.pkl")
     memory_manager.HISTORY_PATH = str(temp_path)
     memory_manager.MAX_HISTORY_ITEMS = 3
 
     try:
-        history = [(f"q{i}", f"a{i}") for i in range(5)]
+        history = [{"question": f"q{i}", "answer": f"a{i}"} for i in range(5)]
         memory_manager.save_chat_history(history)
         loaded = memory_manager.load_chat_history()
 
         assert len(loaded) == 3
-        assert loaded[0][0] == "q2"
-        assert loaded[-1][0] == "q4"
+        assert loaded[0]["question"] == "q2"
+        assert loaded[-1]["question"] == "q4"
     finally:
         memory_manager.HISTORY_PATH = original_path
         memory_manager.MAX_HISTORY_ITEMS = original_max
+        memory_manager.LEGACY_HISTORY_PATH = original_legacy
         if os.path.exists(temp_path):
             os.remove(temp_path)

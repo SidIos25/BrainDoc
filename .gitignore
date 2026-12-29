@@ -4,7 +4,6 @@
 .env
 *.env
 .envrc
-.streamlit/secrets.toml
 
 # Virtual environments
 .venv/
@@ -28,7 +27,7 @@ __pycache__/
 # =====================
 # Streamlit
 # =====================
-.streamlit/
+.streamlit/secrets.toml
 
 # =====================
 # IDEs & OS files
@@ -73,3 +72,4 @@ db.sqlite3-journal
 # chat_history.pkl
 # =====================
 chat_history.pkl
+chat_history.json
